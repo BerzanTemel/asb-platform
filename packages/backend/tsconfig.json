@@ -6,7 +6,7 @@
     "lib": ["ES2021"],
     "rootDir": "src",
     "declaration": true,
-    "outDir": "./dist",
+    "outDir": "dist",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "sourceMap": true,
@@ -16,5 +16,12 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
-  }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "prisma",
+    "test"
+  ]
 }

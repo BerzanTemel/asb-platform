@@ -1,6 +1,31 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { YETKILER } from '@asb/shared-types';
+import { ApiBearerAuth } from '@nestjs/swagger';
+
 import { ApiResponseDto } from '../../../../shared/web/api-response.dto';
-import { DuyuruData, DuyuruRepository } from '../../domain';
+import { Yetki } from '../../../../shared/web/yetki.decorator';
+import { YetkiGuard } from '../../../../shared/web/yetki.guard';
+import {
+  DuyuruData,
+  DuyuruRepository,
+} from '../../domain';
+import { DuyuruOlusturDto } from './duyuru-olustur.dto';
+
+interface YetkiliIstek {
+  user: {
+    sub: string;
+    email: string;
+    rol: string;
+  };
+}
 
 @Controller('duyurular')
 export class DuyuruController {
@@ -9,7 +34,9 @@ export class DuyuruController {
   ) {}
 
   @Get()
-  async tumDuyurulariGetir(): Promise<ApiResponseDto<DuyuruData[]>> {
+  async tumDuyurulariGetir(): Promise<
+    ApiResponseDto<DuyuruData[]>
+  > {
     const duyurular =
       await this.duyuruRepository.tumDuyurulariGetir();
 
@@ -22,6 +49,32 @@ export class DuyuruController {
   ): Promise<ApiResponseDto<DuyuruData | null>> {
     const duyuru =
       await this.duyuruRepository.duyuruGetir(id);
+
+    return ApiResponseDto.ok(duyuru);
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @UseGuards(YetkiGuard)
+  @Yetki(YETKILER.DUYURU_YONET)
+  async duyuruOlustur(
+    @Body() dto: DuyuruOlusturDto,
+    @Req() istek: YetkiliIstek,
+  ): Promise<ApiResponseDto<DuyuruData>> {
+    const duyuru =
+      await this.duyuruRepository.duyuruOlustur({
+        baslik: dto.baslik,
+        icerik: dto.icerik,
+        kategori: dto.kategori,
+
+        ...(dto.yayinTarihi
+          ? {
+              yayinTarihi: new Date(dto.yayinTarihi),
+            }
+          : {}),
+
+        olusturanKullaniciId: istek.user.sub,
+      });
 
     return ApiResponseDto.ok(duyuru);
   }

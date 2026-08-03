@@ -1,3 +1,4 @@
+import { AuthModule } from '../auth/auth.module';
 import { Module } from '@nestjs/common';
 import { PrismaService } from '../../shared/infrastructure/prisma.service';
 
@@ -6,6 +7,7 @@ import { PrismaDuyuruRepository } from './adapters/persistence';
 import { DuyuruController } from './adapters/web';
 
 @Module({
+  imports: [AuthModule],
   controllers: [DuyuruController],
 
   providers: [

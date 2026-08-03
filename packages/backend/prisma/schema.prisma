@@ -20,27 +20,40 @@ enum KullaniciRolu {
   admin
 }
 
-model Kullanici {
-  id                String   @id @default(uuid())
-  email             String   @unique @db.VarChar(150)
-  telefon           String?  @unique @db.VarChar(20)
-  sifreHash         String?  @map("sifre_hash") @db.VarChar(255)
-  ad                String   @db.VarChar(60)
-  soyad             String   @db.VarChar(60)
-  firmaId           String?  @map("firma_id")
-  firma             Firma?   @relation(fields: [firmaId], references: [id])
-  rol               KullaniciRolu
-  epostaDogrulandi  Boolean  @default(false) @map("eposta_dogrulandi")
-  olusturmaTarihi   DateTime @default(now()) @map("olusturma_tarihi")
-  guncellemeTarihi  DateTime @updatedAt @map("guncelleme_tarihi")
+enum Yetki {
+  duyuru_yonet
+}
 
-  olusturduguDuyurular Duyuru[]              @relation("DuyuruOlusturanAdmin")
-  isIlanlariOlusturan  IsIlani[]             @relation("IsIlaniOlusturanKullanici")
-  isBasvurulari        IsBasvurusu[]
-  ikinciElIlanlari     IkinciElIlani[]
-  cookzoneSiparisleri  CookzoneSiparis[]
+model RolYetki {
+  id    String        @id @default(uuid())
+  rol   KullaniciRolu
+  yetki Yetki
+
+  @@unique([rol, yetki])
+  @@map("rol_yetki")
+}
+
+model Kullanici {
+  id               String        @id @default(uuid())
+  email            String        @unique @db.VarChar(150)
+  telefon          String?       @unique @db.VarChar(20)
+  sifreHash        String?       @map("sifre_hash") @db.VarChar(255)
+  ad               String        @db.VarChar(60)
+  soyad            String        @db.VarChar(60)
+  firmaId          String?       @map("firma_id")
+  firma            Firma?        @relation(fields: [firmaId], references: [id])
+  rol              KullaniciRolu
+  epostaDogrulandi Boolean       @default(false) @map("eposta_dogrulandi")
+  olusturmaTarihi  DateTime      @default(now()) @map("olusturma_tarihi")
+  guncellemeTarihi DateTime      @updatedAt @map("guncelleme_tarihi")
+
+  olusturduguDuyurular  Duyuru[]             @relation("DuyuruOlusturanKullanici")
+  isIlanlariOlusturan   IsIlani[]            @relation("IsIlaniOlusturanKullanici")
+  isBasvurulari         IsBasvurusu[]
+  ikinciElIlanlari      IkinciElIlani[]
+  cookzoneSiparisleri   CookzoneSiparis[]
   acilDurumBildirimleri AcilDurumBildirimi[]
-  paketTeslimleri      PaketTeslimi[]
+  paketTeslimleri       PaketTeslimi[]
 
   @@map("kullanici")
 }
@@ -83,13 +96,14 @@ model Banner {
 }
 
 model Duyuru {
-  id                String    @id @default(uuid())
-  baslik            String    @db.VarChar(200)
-  icerik            String
-  kategori          String?   @db.VarChar(60)
-  yayinTarihi       DateTime  @default(now()) @map("yayin_tarihi")
-  olusturanAdminId  String    @map("olusturan_admin_id")
-  olusturanAdmin    Kullanici @relation("DuyuruOlusturanAdmin", fields: [olusturanAdminId], references: [id])
+  id                   String   @id @default(uuid())
+  baslik               String   @db.VarChar(200)
+  icerik               String
+  kategori             String?  @db.VarChar(60)
+  yayinTarihi          DateTime @default(now()) @map("yayin_tarihi")
+  olusturanKullaniciId String   @map("olusturan_admin_id")
+
+  olusturanKullanici Kullanici @relation("DuyuruOlusturanKullanici", fields: [olusturanKullaniciId], references: [id])
 
   @@map("duyuru")
 }
@@ -111,16 +125,16 @@ enum IsIlaniDurumu {
 }
 
 model IsIlani {
-  id                    String        @id @default(uuid())
-  firmaId               String        @map("firma_id")
-  firma                 Firma         @relation(fields: [firmaId], references: [id])
-  baslik                String        @db.VarChar(150)
-  aciklama              String
-  konum                 String?       @db.VarChar(150)
-  yayinTarihi           DateTime      @default(now()) @map("yayin_tarihi")
-  durum                 IsIlaniDurumu @default(aktif)
-  olusturanKullaniciId  String        @map("olusturan_kullanici_id")
-  olusturanKullanici    Kullanici     @relation("IsIlaniOlusturanKullanici", fields: [olusturanKullaniciId], references: [id])
+  id                   String        @id @default(uuid())
+  firmaId              String        @map("firma_id")
+  firma                Firma         @relation(fields: [firmaId], references: [id])
+  baslik               String        @db.VarChar(150)
+  aciklama             String
+  konum                String?       @db.VarChar(150)
+  yayinTarihi          DateTime      @default(now()) @map("yayin_tarihi")
+  durum                IsIlaniDurumu @default(aktif)
+  olusturanKullaniciId String        @map("olusturan_kullanici_id")
+  olusturanKullanici   Kullanici     @relation("IsIlaniOlusturanKullanici", fields: [olusturanKullaniciId], references: [id])
 
   basvurular IsBasvurusu[]
 
@@ -135,13 +149,13 @@ enum IsBasvurusuDurumu {
 }
 
 model IsBasvurusu {
-  id             String            @id @default(uuid())
-  isIlaniId      String            @map("is_ilani_id")
-  isIlani        IsIlani           @relation(fields: [isIlaniId], references: [id])
-  kullaniciId    String            @map("kullanici_id")
-  kullanici      Kullanici         @relation(fields: [kullaniciId], references: [id])
-  basvuruTarihi  DateTime          @default(now()) @map("basvuru_tarihi")
-  durum          IsBasvurusuDurumu @default(beklemede)
+  id            String            @id @default(uuid())
+  isIlaniId     String            @map("is_ilani_id")
+  isIlani       IsIlani           @relation(fields: [isIlaniId], references: [id])
+  kullaniciId   String            @map("kullanici_id")
+  kullanici     Kullanici         @relation(fields: [kullaniciId], references: [id])
+  basvuruTarihi DateTime          @default(now()) @map("basvuru_tarihi")
+  durum         IsBasvurusuDurumu @default(beklemede)
 
   @@map("is_basvurusu")
 }
@@ -187,9 +201,9 @@ model BolgeNoktasi {
   enlem   Decimal          @db.Decimal(9, 6)
   boylam  Decimal          @db.Decimal(9, 6)
 
-  cookzoneIsletmeleri  CookzoneIsletme[]
+  cookzoneIsletmeleri   CookzoneIsletme[]
   acilDurumBildirimleri AcilDurumBildirimi[]
-  paketTeslimleri      PaketTeslimi[]
+  paketTeslimleri       PaketTeslimi[]
 
   @@map("bolge_noktasi")
 }
@@ -296,15 +310,15 @@ enum PaketTeslimiDurumu {
 }
 
 model PaketTeslimi {
-  id               String             @id @default(uuid())
-  kullaniciId      String             @map("kullanici_id")
-  kullanici        Kullanici          @relation(fields: [kullaniciId], references: [id])
-  kargoFirmasi     String?            @map("kargo_firmasi") @db.VarChar(100)
-  takipNo          String?            @map("takip_no") @db.VarChar(100)
-  durum            PaketTeslimiDurumu @default(beklemede)
-  teslimNoktasiId  String?            @map("teslim_noktasi_id")
-  teslimNoktasi    BolgeNoktasi?      @relation(fields: [teslimNoktasiId], references: [id])
-  olusturmaTarihi  DateTime           @default(now()) @map("olusturma_tarihi")
+  id              String             @id @default(uuid())
+  kullaniciId     String             @map("kullanici_id")
+  kullanici       Kullanici          @relation(fields: [kullaniciId], references: [id])
+  kargoFirmasi    String?            @map("kargo_firmasi") @db.VarChar(100)
+  takipNo         String?            @map("takip_no") @db.VarChar(100)
+  durum           PaketTeslimiDurumu @default(beklemede)
+  teslimNoktasiId String?            @map("teslim_noktasi_id")
+  teslimNoktasi   BolgeNoktasi?      @relation(fields: [teslimNoktasiId], references: [id])
+  olusturmaTarihi DateTime           @default(now()) @map("olusturma_tarihi")
 
   @@map("paket_teslimi")
 }

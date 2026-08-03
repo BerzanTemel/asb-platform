@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class DuyuruDetayEkrani extends StatelessWidget {
   const DuyuruDetayEkrani({
@@ -19,6 +20,12 @@ class DuyuruDetayEkrani extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Duyuru Detayı'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.go('/');
+          },
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -35,12 +42,16 @@ class DuyuruDetayEkrani extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               '$kategori • $tarih',
-              style: const TextStyle(color: Colors.grey),
+              style: const TextStyle(
+                color: Colors.grey,
+              ),
             ),
             const SizedBox(height: 20),
             Text(
               icerik,
-              style: const TextStyle(fontSize: 16),
+              style: const TextStyle(
+                fontSize: 16,
+              ),
             ),
           ],
         ),

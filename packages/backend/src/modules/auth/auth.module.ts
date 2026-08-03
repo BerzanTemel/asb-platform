@@ -1,3 +1,5 @@
+import { PrismaService } from '../../shared/infrastructure/prisma.service';
+import { YetkiGuard } from '../../shared/web/yetki.guard';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthService } from './application';
@@ -24,6 +26,9 @@ import {
   ],
   controllers: [AuthController],
   providers: [
+    PrismaService,
+    YetkiGuard,
+
     { provide: KULLANICI_REPOSITORY, useClass: PrismaKullaniciRepository },
     { provide: SIFRE_HASH_PORT, useClass: BcryptSifreHashAdapter },
     { provide: TOKEN_URETICI_PORT, useClass: JwtTokenUreticiAdapter },
@@ -46,5 +51,9 @@ import {
       inject: [KULLANICI_REPOSITORY, SIFRE_HASH_PORT, TOKEN_URETICI_PORT, EMAIL_GONDER_PORT],
     },
   ],
+  exports: [
+  YetkiGuard,
+  JwtModule,
+],
 })
 export class AuthModule {}
